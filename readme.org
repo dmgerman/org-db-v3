@@ -73,6 +73,7 @@ Add to your Emacs config:
   (org-db-v3-gptel-register-tools))
 #+END_SRC
 
+
 Required Emacs packages:
 - =plz= (async HTTP client)
 - =transient= (menu system)
@@ -86,14 +87,46 @@ Install via package manager or manually.
 
 ** 1. Start the Server
 
+*** Using the CLI (Recommended)
+
 From the =python= directory:
+
+#+BEGIN_SRC bash
+cd python
+uv sync  # if not already done
+uv run org-db-server
+#+END_SRC
+
+With custom database directory:
+
+#+BEGIN_SRC bash
+uv run org-db-server --db-dir /path/to/custom/db
+#+END_SRC
+
+Monitor org file directories for changes:
+
+#+BEGIN_SRC bash
+uv run org-db-server --org-dir ~/Documents/org --org-dir ~/Notes
+#+END_SRC
+
+See all options:
+
+#+BEGIN_SRC bash
+uv run org-db-server --help
+#+END_SRC
+
+*** Using uvicorn directly
+
+Alternatively, you can run uvicorn directly (no custom database support):
 
 #+BEGIN_SRC bash
 cd python
 uv run uvicorn org_db_server.main:app --reload --port 8765 > /tmp/org-db-server.log 2>&1 &
 #+END_SRC
 
-Or from Emacs:
+*** From Emacs
+
+Or start from Emacs:
 
 #+BEGIN_SRC emacs-lisp
 M-x org-db-v3-start-server
@@ -416,6 +449,56 @@ In the =*org-db search*= buffer:
 - =p= :: Previous result
 - =s= :: New search
 - =q= :: Quit window
+
+** Server CLI Options
+
+The =org-db-server= command supports the following options:
+
+*** Database Configuration
+- =--db-dir DIR= :: Use custom database directory instead of default =~/.org-db=
+  - Example: =uv run org-db-server --db-dir /mnt/external/org-db=
+  - All three database files (main, semantic, image) will be created in this directory
+
+*** Directory Monitoring (Development)
+- =--org-dir DIR= :: Monitor directory for org file changes (can be used multiple times)
+  - Requires =--reload= to take effect
+  - Useful when actively editing org files during development
+  - Example: =uv run org-db-server --reload --org-dir ~/Documents --org-dir ~/Notes=
+
+*** Server Configuration
+- =--host HOST= :: Server host (default: 127.0.0.1)
+  - Example: =--host 0.0.0.0= to listen on all interfaces
+- =--port PORT= :: Server port (default: 8765)
+  - Example: =--port 9000=
+
+*** Development Options
+- =--reload= :: Auto-reload on code changes
+  - Automatically watches =org_db_server= package directory
+  - Add =--org-dir= to also watch org file directories
+- =--workers N= :: Number of worker processes (default: 1)
+- =--log-level LEVEL= :: Log level: critical, error, warning, info, debug (default: info)
+
+*** Examples
+
+Standard setup:
+#+BEGIN_SRC bash
+uv run org-db-server
+#+END_SRC
+
+Multiple org directories with custom database:
+#+BEGIN_SRC bash
+uv run org-db-server --db-dir /custom/path --org-dir ~/work --org-dir ~/personal
+#+END_SRC
+
+Development with auto-reload and monitoring:
+#+BEGIN_SRC bash
+uv run org-db-server --reload --log-level debug --org-dir ~/Documents/org
+#+END_SRC
+
+Listen on all interfaces with multiple workers:
+#+BEGIN_SRC bash
+uv run org-db-server --host 0.0.0.0 --workers 4
+#+END_SRC
 
 ** Configuration
 
@@ -745,7 +828,9 @@ If you see "Address already in use" errors:
 2. Or manually: =M-x org-db-v3-kill-zombie-processes=
 3. Or restart Emacs (auto-start will clean up zombies)
 
-Change port in both Python and Emacs config if needed.
+To use a different port:
+- CLI: =uv run org-db-server --port 9000=
+- Emacs config: =(setq org-db-v3-server-port 9000)=
 
 ** 404 errors when indexing
 

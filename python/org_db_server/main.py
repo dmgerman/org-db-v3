@@ -15,6 +15,7 @@ from pathlib import Path
 
 from org_db_server.api import indexing, search, stats, agenda, linked_files
 from org_db_server.log_handler import get_memory_handler
+from org_db_server import config
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -23,6 +24,10 @@ logger = logging.getLogger(__name__)
 # Initialize memory log handler
 memory_handler = get_memory_handler()
 logger.info("org-db v3 server starting...")
+logger.info(f"Database locations:")
+logger.info(f"  Main DB: {config.settings.db_path}")
+logger.info(f"  Semantic DB: {config.settings.semantic_db_path}")
+logger.info(f"  Image DB: {config.settings.image_db_path}")
 
 
 @asynccontextmanager
